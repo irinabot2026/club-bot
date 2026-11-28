@@ -8,9 +8,8 @@ from telegram.ext import Application, MessageHandler, filters, ContextTypes
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
 # ОБЯЗАТЕЛЬНО ВСТАВЬТЕ ВАШ ТОКЕН В КАВЫЧКИ НИЖЕ
-TOKEN = "9087345339:AAG6xnIowGf-79gbqk0G_2sbrI0aBqljgsw" 
+TOKEN = "9087345339:AAG6xnIowGf-79gbqk0G_2sbrI0aBqljgsw"
 
-# Этот мини-сервер нужен только для того, чтобы Render увидел порт и дал статус Live
 class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -23,24 +22,34 @@ def run_dummy_server():
     httpd.serve_forever()
 
 async def clean_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not (update.message.photo or update.message.video or update.message.document or update.message.audio):
-        await update.message.reply_text("Пожалуйста, перешлите мне сообщение с фото или видео.")
+    # Используем effective_message, чтобы бот видел пересланные сообщения
+    msg = update.effective_message
+    if not msg:
         return
 
-    await context.bot.copy_message(
-        chat_id=update.effective_chat.id,
-        from_chat_id=update.effective_chat.id,
-        message_id=update.message.message_id,
-        remove_caption=True 
-    )
+    # Проверяем, есть ли во входящем сообщении медиа
+    if not (msg.photo or msg.video or msg.document or msg.audio):
+        await msg.reply_text("Пожалуйста, перешлите мне сообщение с фото или видео.")
+        return
+
+    try:
+        # Копируем сообщение без текста (remove_caption=True)
+        await context.bot.copy_message(
+            chat_id=msg.chat_id,
+            from_chat_id=msg.chat_id,
+            message_id=msg.message_id,
+            remove_caption=True 
+        )
+    except Exception as e:
+        await msg.reply_text(f"Ошибка при копировании: {e}")
 
 def main() -> None:
-    # Запускаем сервер в фоне, чтобы Render был доволен
+    # Запускаем фоновый сервер для Render
     threading.Thread(target=run_dummy_server, daemon=True).start()
 
-    # Запускаем самого бота
     application = Application.builder().token(TOKEN).build()
-    application.add_handler(MessageHandler(~filters.COMMAND, clean_media))
+    # Обрабатываем все сообщения, кроме команд
+    application.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, clean_media))
     application.run_polling()
 
 if __name__ == "__main__":
