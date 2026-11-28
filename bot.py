@@ -22,7 +22,6 @@ def run_dummy_server():
     httpd.serve_forever()
 
 async def clean_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    # Используем effective_message, чтобы бот видел пересланные сообщения
     msg = update.effective_message
     if not msg:
         return
@@ -33,12 +32,12 @@ async def clean_media(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
 
     try:
-        # Копируем сообщение без текста (remove_caption=True)
+        # Копируем сообщение и передаем пустую подпись, чтобы удалить текст
         await context.bot.copy_message(
             chat_id=msg.chat_id,
             from_chat_id=msg.chat_id,
             message_id=msg.message_id,
-            remove_caption=True 
+            caption="" 
         )
     except Exception as e:
         await msg.reply_text(f"Ошибка при копировании: {e}")
