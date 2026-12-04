@@ -10,7 +10,7 @@ from telegram.ext import Application, MessageHandler, filters, ContextTypes
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
 
 # ОБЯЗАТЕЛЬНО ВСТАВЬТЕ ВАШ ТОКЕН В КАВЫЧКИ НИЖЕ
-TOKEN = "9087345339:AAG6xnIowGf-79gbqk0G_2sbrI0aBqljgsw"
+TOKEN = "9087345339:AAFhku0SAehaKqdtOfoyUkujnBhsEnqJsT8"
 
 class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
